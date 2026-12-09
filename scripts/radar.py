@@ -40,7 +40,22 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-VERSION = "1.0.0"
+def _skill_version():
+    """版本号唯一来源是 SKILL.md（它在技能根目录，scripts 的上一级）。"""
+    try:
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "SKILL.md")
+        with open(p, encoding="utf-8") as f:
+            for line in f:
+                ls = line.lstrip()
+                # 顶层 frontmatter 与通用包的 metadata 段都可能有 version，缩进都不超过 2 格
+                if ls.startswith("version:") and len(line) - len(ls) <= 2:
+                    return ls.split(":", 1)[1].strip()
+    except Exception:
+        pass
+    return "1.0.0"
+
+
+VERSION = _skill_version()
 # 缓存结构版本：解析逻辑一改就 bump，避免读到旧结构的缓存
 CACHE_SCHEMA = "v4"
 DEFAULT_TIMEOUT = 20
@@ -791,6 +806,9 @@ _EDU_TYPES = [
 _EDU_TYPE_RE = [(name, re.compile(pat, re.I)) for name, pat in _EDU_TYPES]
 
 _EDU_EDITION_EQUIV = {"部编版": "人教版", "统编版": "人教版"}
+_RE_EDU_MULTI_EDITION = re.compile(r"各版本|多版本|全版本|通用版|全国版|多教材|各教材|全教材")
+# 学段串味：小学垂类里出现初中/高中，点开就是另一套书（"小学初中高中.电子课本"这种 50G 混合包最常见）
+_RE_EDU_OTHER_STAGE = re.compile(r"初中|高中|中考|高考|中职|初升高")
 _EDU_TYPE_LABEL = {"期末": "期末卷", "期中": "期中卷", "单元": "单元卷",
                    "月考": "月考卷", "同步": "同步练习", "专项": "专项练习"}
 
@@ -967,7 +985,7 @@ def _edu_conflict(w, e, field):
     if field == "term":
         return 0 if a == b else -20        # 上册给成下册，内容完全不同，等于废纸
     if field == "edition":
-        return 0 if (a == b or a in b or b in a) else -15
+        return 0 if (a == b or a in b or b in a) else -45   # 版本错了整份都用不上，和科目同级
     if field == "subject":
         return 0 if (a in b or b in a) else -45   # 语文给成数学，比给错册更严重
     if field == "type":
@@ -1150,7 +1168,8 @@ def _score_edu(rec, kws, prefs=()):
             continue
         bare = kn.strip("《》（）()【】[] ")
         if tn.strip("《》（）()【】[] ") == bare:
-            s += 30
+            # 标题只等于一个查询词（"知识点""试卷"）信息为零，别给满分奖励
+            s += 30 if len(bare) >= 8 else 8
             break
         if tn.startswith(bare):
             s += 16
@@ -2913,9 +2932,22 @@ def cmd_search(args):
         w = _edu_want(kws)
         kept, drop_hard = [], 0
         for r in records:
-            if _edu_hard_conflict(w, r.get("edu") or {}):
+            e = r.get("edu") or {}
+            if _edu_hard_conflict(w, e):
                 drop_hard += 1
                 continue
+            txt = _rec_text(r)
+            if _RE_EDU_OTHER_STAGE.search(txt):
+                drop_hard += 1
+                continue
+            # 版本硬冲突：用户点名人教版，结果明写沪教版，这份材料就是废纸。
+            # 但「各版本 / 多版本 / 通用版」这类合集本身覆盖多教材，不能误杀。
+            if w.get("edition") and e.get("edition") and \
+                    not _RE_EDU_MULTI_EDITION.search(txt):
+                a, b = w["edition"], e["edition"]
+                if not (a == b or a in b or b in a):
+                    drop_hard += 1
+                    continue
             if _edu_relevant(r):
                 kept.append(r)
         meta["edu_dropped_irrelevant"] = len(records) - len(kept) - drop_hard
