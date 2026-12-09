@@ -40,7 +40,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-VERSION = "0.6.0"
+VERSION = "1.0.0"
 # 缓存结构版本：解析逻辑一改就 bump，避免读到旧结构的缓存
 CACHE_SCHEMA = "v4"
 DEFAULT_TIMEOUT = 20
@@ -190,7 +190,7 @@ def _classify_kind(kws, prefs=()):
 #
 # 放在用户目录而不是技能目录：技能同步时会 rm -rf 重拷，记忆不能被冲掉。
 
-PREFS_PATH = os.path.join(os.path.expanduser("~"), ".pan-radar", "prefs.json")
+PREFS_PATH = os.path.join(os.path.expanduser("~"), ".primary-radar", "prefs.json")
 
 
 def load_prefs():
@@ -1234,7 +1234,7 @@ def _render_edu(records, kw, meta):
     """教育场景：一组一个坐标，组内挑"哪一份最省事"。"""
     gs = meta.get("edu_groups") or []
     lines = [f"# 小学资料搜索 · {kw}", ""]
-    lines.append(f"- 共 **{len(gs)}** 组 · **{len(records)}** 份，{_headline(records, meta)}")
+    lines.append(f"- 共 **{len(gs)}** 组 · **{sum(g.get('versions', 1) for g in gs)}** 份，{_headline(records, meta)}")
     idx = 0
     for gi, g in enumerate(gs, 1):
         shown = g.get("shown") or 1
@@ -2526,6 +2526,10 @@ def render_markdown(records, kw, meta):
         return _render_edu(records, kw, meta)
     if meta.get("groups"):
         return _render_grouped(records, kw, meta)
+    if meta.get("profile") == "edu":
+        return "\n".join([f"# 小学资料搜索 · {kw}", "",
+                          "- 共 **0** 条：这一份没搜到。", "",
+                          "> 换一版 / 去掉版本词 / 换个卷种再搜；不拿合集和视频课凑数。", ""])
 
     lines = [f"# 网盘搜索 · {kw}", ""]
     lines.append(f"- 共 **{len(records)}** 条，{_headline(records, meta)}")
@@ -2682,7 +2686,7 @@ def cmd_sources(args):
 def cmd_prefs(args):
     """查看/修改用户记忆：只搜哪些盘、不搜哪些盘、固定哪几个源。
 
-    这是**跨会话持久化**的（存在 ~/.pan-radar/prefs.json），用户说一次
+    这是**跨会话持久化**的（存在 ~/.primary-radar/prefs.json），用户说一次
     "以后只要夸克和阿里"，之后每次搜索都自动生效，不需要再问。
     """
     d = load_prefs()
@@ -2821,6 +2825,7 @@ def cmd_search(args):
             "query": kws, "prefer": prefs, "dropped_need_pwd": 0, "dropped_dead": 0,
             "dropped_magnet": 0,
             "kind": kind, "kind_confident": kind_confident, "memory": sorted(set(mem_note)),
+            "profile": getattr(args, "profile", "") or "",
             "cloud_types": sorted(cloud_types) if cloud_types else [], "cache_hits": 0}
 
     cache_ttl = 0 if getattr(args, "refresh", False) else int(getattr(args, "cache_ttl", 1800) or 0)
@@ -3415,7 +3420,7 @@ def cmd_transfer(args):
 # 但都要用户自建 Docker 常驻。我们不需要：订阅状态落一个本地 JSON，
 # 由 WorkBuddy 的定时任务触发 check，结果说给用户听就行。
 
-WATCH_PATH = os.path.join(os.path.expanduser("~"), ".pan-radar", "watch.json")
+WATCH_PATH = os.path.join(os.path.expanduser("~"), ".primary-radar", "watch.json")
 
 
 def load_watch():
