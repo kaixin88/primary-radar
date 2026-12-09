@@ -2,7 +2,7 @@
 name: primary-radar
 slug: primary-radar
 displayName: 小学资料搜索
-version: 1.0.0
+version: 1.0.1
 summary: |-
   把「三年级数学期末试卷，人教版，要能打印的」变成那一份，而不是一个 200G 的全科包。
   按年级、学期、教材版本、科目、卷种五维对齐，抽得出含不含答案、几套、覆盖哪些单元，
