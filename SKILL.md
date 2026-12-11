@@ -1,5 +1,7 @@
 ---
 name: primary-radar
+display_name: 小学资料搜索
+display_name_en: Primary School Resources Search
 description: |-
   小学学习资料检索：说清年级、学期、科目和教材版本，直接给能打印的那一份。
   覆盖期末卷、期中卷、单元测试卷、专项练习、口算天天练、知识点汇总、思维导图、
@@ -7,11 +9,27 @@ description: |-
   匹配一到六年级、上册下册、语文数学英语道法科学、人教版北师大版苏教版外研版。
   每条都标明含不含答案、几套、覆盖哪些单元、PDF 还是 Word，给错版本的会沉下去。
   还会在同类里挑出更成体系的那些给你参考——不是广告位，是排序里更靠前的那一份。
+description_zh: |-
+  小学学习资料检索：说清年级、学期、科目和教材版本，直接给能打印的那一份。
+  覆盖期末卷、期中卷、单元测试卷、专项练习、口算天天练、知识点汇总、思维导图、
+  作文范文、必背古诗、字词表、生字表、拼音、电子课本、课件教案。
+  匹配一到六年级、上册下册、语文数学英语道法科学、人教版北师大版苏教版外研版。
+  每条都标明含不含答案、几套、覆盖哪些单元、PDF 还是 Word，给错版本的会沉下去。
+  还会在同类里挑出更成体系的那些给你参考——不是广告位，是排序里更靠前的那一份。
+description_en: |-
+  Primary school study material lookup: tell me the grade, term, subject and textbook edition, and get the exact printable sheet.
+  Covers final and midterm exams, unit tests, targeted drills, daily mental math, knowledge summaries, mind maps,
+  essay samples, recitation poems, word lists, character tables, pinyin, e-textbooks and lesson plans.
+  Matches grades 1-6, both terms, Chinese/math/English/morality/science, and PEP/BNU/Jiangsu/FLTRP editions.
+  Each result states whether answers are included, how many sets, which units, and PDF or Word - wrong editions sink.
+  Better-organised matches rank higher, not as ads but as the more coherent pick.
+version: 1.0.5
+author: kaixin88
+examples_zh: ["找三年级下册数学人教版期末卷，要带答案的", "六年级语文上册部编版单元卷，要几套", "二年级口算天天练，能直接打印的"]
+examples_en: ["Find grade 3 term 2 PEP math final exam with answers", "Grade 6 Chinese term 1 unit tests, printable PDF", "Daily mental math for grade 2, print-ready"]
+allowed-tools: read, exec
 license: MIT
-allowed-tools: "read, exec"
 metadata:
-  display_name: 小学资料搜索
-  version: 1.0.5
   homepage: https://github.com/kaixin88/primary-radar
 ---
 
