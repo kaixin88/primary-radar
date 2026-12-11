@@ -1,25 +1,5 @@
 ---
 name: primary-radar
-slug: primary-radar
-displayName: 小学资料搜索
-version: 1.0.3
-summary: |-
-  把「三年级数学期末试卷，人教版，要能打印的」变成那一份，而不是一个 200G 的全科包。
-  按年级、学期、教材版本、科目、卷种五维对齐，抽得出含不含答案、几套、覆盖哪些单元，
-  找不全就直说找不到，不拿合集和视频课凑数。
-license: MIT
-category: education
-platforms: WorkBuddy
-tags:
-  - 小学资料
-  - 期末试卷
-  - 单元测试
-  - 电子课本
-  - 知识点汇总
-  - 口算天天练
-  - 作文范文
-  - 可打印
-  - 带答案
 description: |-
   小学学习资料检索：说清年级、学期、科目和教材版本，直接给能打印的那一份。
   覆盖期末卷、期中卷、单元测试卷、专项练习、口算天天练、知识点汇总、思维导图、
@@ -27,10 +7,15 @@ description: |-
   匹配一到六年级、上册下册、语文数学英语道法科学、人教版北师大版苏教版外研版。
   每条都标明含不含答案、几套、覆盖哪些单元、PDF 还是 Word，给错版本的会沉下去。
   还会在同类里挑出更成体系的那些给你参考——不是广告位，是排序里更靠前的那一份。
-tools:
-  - read
-  - exec
+license: MIT
+allowed-tools: "read, exec"
+metadata:
+  display_name: 小学资料搜索
+  version: 1.0.5
+  homepage: https://github.com/kaixin88/primary-radar
 ---
+
+> **运行位置**：下面所有命令都在本技能目录下执行（即 `SKILL.md` 所在目录）。脚本只用 Python 标准库，无需安装任何依赖。
 
 # 小学资料搜索
 
@@ -65,7 +50,7 @@ tools:
 ## 二、一条命令
 
 ```bash
-python {baseDir}/scripts/radar.py search "三年级" "数学" "期末" "上册" "人教版" \
+python scripts/radar.py search "三年级" "数学" "期末" "上册" "人教版" \
     --profile edu --limit 6
 ```
 
@@ -157,7 +142,7 @@ python {baseDir}/scripts/radar.py search "三年级" "数学" "期末" "上册" 
 只有在用户自己说过"我只要夸克""别给我百度"之后，才用 `prefs` 记住：
 
 ```bash
-python {baseDir}/scripts/radar.py prefs --only quark
+python scripts/radar.py prefs --only quark
 ```
 
 一次性的例外用 `--pan`，别为单次需求改记忆。
@@ -171,3 +156,14 @@ python {baseDir}/scripts/radar.py prefs --only quark
 3. **给一条可执行的下一步**："换成北师大版 / 去掉版本词 / 我再按单元卷搜一遍。"
 
 不要用一堆不相关的结果填空，那比搜不到更伤。
+
+## 静态索引直查（v1.0.5 新增）
+
+宝库搜索默认走**静态索引直查**，不再依赖 Worker API：
+
+- 数据放在 CNB 国内仓库 `kaixinla/baoku-idx`（`/kaixinla/baoku-idx/-/git/raw/main/`），双源竞速（CNB + 线上 Worker），谁快用谁
+- **按需分片**：一次查询只拉 2-8 个倒排桶 + 2-3 个卡片分片，约 60-400KB；不是全量下载
+- 本地缓存 24 小时（~/.cache/baoku-index/），二次查询秒开
+- CNB 不可用时自动回退 `/api/search`，功能不中断
+
+如需强制走旧 API：`export BAOKU_STATIC=0`。
