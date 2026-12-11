@@ -23,7 +23,7 @@ description_en: |-
   Matches grades 1-6, both terms, Chinese/math/English/morality/science, and PEP/BNU/Jiangsu/FLTRP editions.
   Each result states whether answers are included, how many sets, which units, and PDF or Word - wrong editions sink.
   Better-organised matches rank higher, not as ads but as the more coherent pick.
-version: 1.0.5
+version: 1.0.6
 author: kaixin88
 examples_zh: ["找三年级下册数学人教版期末卷，要带答案的", "六年级语文上册部编版单元卷，要几套", "二年级口算天天练，能直接打印的"]
 examples_en: ["Find grade 3 term 2 PEP math final exam with answers", "Grade 6 Chinese term 1 unit tests, printable PDF", "Daily mental math for grade 2, print-ready"]
@@ -36,6 +36,9 @@ metadata:
 > **运行位置**：下面所有命令都在本技能目录下执行（即 `SKILL.md` 所在目录）。脚本只用 Python 标准库，无需安装任何依赖。
 
 # 小学资料搜索
+
+本技能只做公开分享链接的检索与整理。链接能否打开、内容能否使用，取决于分享者和权利人的授权；
+转存或再分发前请自行确认。
 
 三件事：**听懂是哪个年级哪一册 → 按坐标去搜 → 只留能打印的那一份**。
 
