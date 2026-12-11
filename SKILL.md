@@ -23,7 +23,7 @@ description_en: |-
   Matches grades 1-6, both terms, Chinese/math/English/morality/science, and PEP/BNU/Jiangsu/FLTRP editions.
   Each result states whether answers are included, how many sets, which units, and PDF or Word - wrong editions sink.
   Better-organised matches rank higher, not as ads but as the more coherent pick.
-version: 1.0.6
+version: 1.0.7
 author: kaixin88
 examples_zh: ["找三年级下册数学人教版期末卷，要带答案的", "六年级语文上册部编版单元卷，要几套", "二年级口算天天练，能直接打印的"]
 examples_en: ["Find grade 3 term 2 PEP math final exam with answers", "Grade 6 Chinese term 1 unit tests, printable PDF", "Daily mental math for grade 2, print-ready"]
