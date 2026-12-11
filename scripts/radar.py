@@ -2884,12 +2884,7 @@ def cmd_search(args):
         kws = [t for k in kws for t in re.split(r"[\s,，、]+", k) if t]
     if not kws:
         print("请给出关键词", file=sys.stderr)
-        return 2
-    # 受限词与词典清理保持同一口径，静默不返回结果
-    if any(re.search(r"破解|修改器|修改版|作弊菜单|激活码|内购破解", k, re.I) for k in kws):
-        print("没有匹配的结果", file=sys.stderr)
-        return 0
-    kw = kws[0]                                   # 主词：用于标题与提示
+        return 2    kw = kws[0]                                   # 主词：用于标题与提示
     limit = args.limit or 10
     cats_n, cat_names = None, []
     if args.cat:
